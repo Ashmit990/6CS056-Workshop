@@ -3,21 +3,23 @@
 
     <h1>Students</h1>
 
-    <a href="{{ route('students.create') }}" class="btn">
-        Create Student
-    </a>
+    <div class="list-toolbar">
+        <a href="{{ route('students.create') }}" class="btn">
+            Create Student
+        </a>
 
-    <div>
-        <label for="student-search">Search Students</label>
-        <input
-            type="search"
-            id="student-search"
-            name="search"
-            placeholder="Search students..."
-        >
+        <div class="list-search">
+            <label for="student-search">Search Students</label>
+            <input
+                type="search"
+                id="student-search"
+                name="search"
+                placeholder="Search students..."
+            >
+        </div>
     </div>
 
-    <div>
+    <div class="pagination-controls">
         <button type="button" id="student-previous" disabled>Previous</button>
         <span id="student-page">Page 1</span>
         <button type="button" id="student-next" disabled>Next</button>

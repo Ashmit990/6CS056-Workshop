@@ -3,18 +3,20 @@
 
     <h1>Courses</h1>
 
-    <a href="{{ route('courses.create') }}" class="btn">
-        Create Course
-    </a>
+    <div class="list-toolbar">
+        <a href="{{ route('courses.create') }}" class="btn">
+            Create Course
+        </a>
 
-    <div>
-        <label for="course-search">Search Courses</label>
-        <input
-            type="search"
-            id="course-search"
-            name="search"
-            placeholder="Search by course name..."
-        >
+        <div class="list-search">
+            <label for="course-search">Search Courses</label>
+            <input
+                type="search"
+                id="course-search"
+                name="search"
+                placeholder="Search by course name..."
+            >
+        </div>
     </div>
 
     <table>
