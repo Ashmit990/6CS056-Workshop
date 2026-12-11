@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -10,8 +11,40 @@ class StudentController extends Controller
 {
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        return view('student.list');
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $search = $request->string('search')->trim()->toString();
+        $pageSize = 10;
+
+        $query = Student::query();
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhere('phone', 'like', '%'.$search.'%');
+            });
+        }
+
+        $total = $query->count();
+        $lastPage = max(1, (int) ceil($total / $pageSize));
+        $requestedPage = max(1, (int) $request->query('page', 1));
+        $currentPage = min($requestedPage, $lastPage);
+        $offset = ($currentPage - 1) * $pageSize;
+
+        $students = (clone $query)
+            ->orderBy('id')
+            ->skip($offset)
+            ->take($pageSize)
+            ->get(['id', 'name', 'email', 'phone']);
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
         ]);
     }
 

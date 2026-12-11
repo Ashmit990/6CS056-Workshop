@@ -1,8 +1,8 @@
 
 <?php
 
-use App\Http\Controllers\CourseController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,7 +23,13 @@ Route::middleware('guest')->group(function () {
 // Protected routes (only authenticated users)
 Route::middleware('auth')->group(function () {
 
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
     Route::resource('students', StudentController::class);
+
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
 
     Route::resource('courses', CourseController::class);
 

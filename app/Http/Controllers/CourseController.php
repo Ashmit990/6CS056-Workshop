@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -20,6 +21,33 @@ class CourseController extends Controller
         return view('course.list', [
             'courses' => $courses,
         ]);
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $search = $request->string('search')->trim()->toString();
+        $user = $request->user();
+
+        $query = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        if ($search !== '') {
+            $query->where('name', 'like', '%'.$search.'%');
+        }
+
+        $courses = $query->orderBy('id')
+            ->get([
+                'id',
+                'name',
+                'description',
+                'duration',
+                'fee',
+                'difficulty',
+                'is_active',
+            ]);
+
+        return response()->json($courses);
     }
 
     public function create()
@@ -41,45 +69,46 @@ class CourseController extends Controller
     }
 
     public function show(Course $course)
-{
-    Gate::authorize('manage-course', $course);
+    {
+        Gate::authorize('manage-course', $course);
 
-    return view('course.detail', [
-        'course' => $course,
-    ]);
-}
-public function edit(Course $course)
-{
-    Gate::authorize('manage-course', $course);
+        return view('course.detail', [
+            'course' => $course,
+        ]);
+    }
 
-    return view('course.edit', [
-        'course' => $course,
-    ]);
-}
+    public function edit(Course $course)
+    {
+        Gate::authorize('manage-course', $course);
 
-public function update(Request $request, Course $course)
-{
-    Gate::authorize('manage-course', $course);
+        return view('course.edit', [
+            'course' => $course,
+        ]);
+    }
 
-    $course->update(
-        $request->validate($this->rules())
-    );
+    public function update(Request $request, Course $course)
+    {
+        Gate::authorize('manage-course', $course);
 
-    return redirect()
-        ->route('courses.show', $course)
-        ->with('success', 'Course updated successfully!');
-}
+        $course->update(
+            $request->validate($this->rules())
+        );
 
-public function destroy(Course $course)
-{
-    Gate::authorize('manage-course', $course);
+        return redirect()
+            ->route('courses.show', $course)
+            ->with('success', 'Course updated successfully!');
+    }
 
-    $course->delete();
+    public function destroy(Course $course)
+    {
+        Gate::authorize('manage-course', $course);
 
-    return redirect()
-        ->route('courses.index')
-        ->with('success', 'Course deleted successfully!');
-}
+        $course->delete();
+
+        return redirect()
+            ->route('courses.index')
+            ->with('success', 'Course deleted successfully!');
+    }
 
     private function rules(): array
     {
